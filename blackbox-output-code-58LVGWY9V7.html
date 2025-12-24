@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Amigo Secreto Secreto</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        input, button, select { margin: 10px 0; padding: 10px; }
+        #resultados { margin-top: 20px; color: green; }
+        #setup { display: block; }
+        #userView { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Generador de Amigo Secreto Secreto</h1>
+    
+    <!-- Paso 1: Configuración (solo para el organizador) -->
+    <div id="setup">
+        <p><strong>Paso 1 (Organizador):</strong> Ingresa todos los nombres (uno por línea). Haz clic en "Configurar Grupo" para preparar el sorteo.</p>
+        <textarea id="nombres" rows="10" cols="50" placeholder="Ejemplo:
+Juan Pérez
+María García
+Niño1 (hijo de Juan)
+Niño2 (hijo de María)
+..."></textarea><br>
+        <button onclick="configurarGrupo()">Configurar Grupo</button>
+    </div>
+    
+    <!-- Paso 2: Vista para participantes (secreta) -->
+    <div id="userView">
+        <p><strong>Paso 2 (Para cada participante):</strong> Selecciona tu nombre y haz clic en "Ver Mi Asignación" para ver solo la tuya (¡manténlo en secreto!).</p>
+        <select id="selectorNombre">
+            <option value="">Selecciona tu nombre</option>
+        </select><br>
+        <button onclick="verAsignacion()">Ver Mi Asignación</button>
+        <div id="resultados"></div>
+    </div>
+
+    <script>
+        let asignaciones = {}; // Almacena las asignaciones secretas
+
+        function configurarGrupo() {
+            const nombresTextarea = document.getElementById('nombres').value.trim();
+            if (!nombresTextarea) {
+                alert('Por favor, ingresa al menos 2 nombres.');
+                return;
+            }
+            const nombres = nombresTextarea.split('\n').map(n => n.trim()).filter(n => n);
+            if (nombres.length < 2) {
+                alert('Necesitas al menos 2 participantes.');
+                return;
+            }
+
+            // Mezclar y asignar
+            const mezclados = [...nombres].sort(() => Math.random() - 0.5);
+            for (let i = 0; i < nombres.length; i++) {
+                asignaciones[nombres[i]] = mezclados[i];
+            }
+
+            // Llenar el selector de nombres
+            const selector = document.getElementById('selectorNombre');
+            selector.innerHTML = '<option value="">Selecciona tu nombre</option>';
+            nombres.forEach(nombre => {
+                const option = document.createElement('option');
+                option.value = nombre;
+                option.textContent = nombre;
+                selector.appendChild(option);
+            });
+
+            // Ocultar setup y mostrar vista de usuario
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('userView').style.display = 'block';
+            alert('¡Grupo configurado! Ahora cada persona puede seleccionar su nombre y ver su asignación secreta.');
+        }
+
+        function verAsignacion() {
+            const nombreSeleccionado = document.getElementById('selectorNombre').value;
+            if (!nombreSeleccionado) {
+                alert('Por favor, selecciona tu nombre.');
+                return;
+            }
+            const amigo = asignaciones[nombreSeleccionado];
+            document.getElementById('resultados').innerHTML = `<h2>Tu Asignación Secreta</h2><p><strong>${nombreSeleccionado}</strong>, tu amigo secreto es: <strong>${amigo}</strong></p><p>¡No lo digas a nadie! Si eres padre, puedes copiar esto para tu hijo.</p>`;
+        }
+    </script>
+</body>
+</html>
